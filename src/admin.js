@@ -40,9 +40,17 @@ const KEY = config.tokenKey
 const b64 = (b) => Buffer.from(b).toString('base64url');
 const sign = (payload) => b64(crypto.createHmac('sha256', KEY).update(payload).digest());
 
-function issueCookie(res, who) {
+/**
+ * Giá trị cookie phiên cho một admin. Export cho test/admin-api.js — ai gọi
+ * được hàm này là đã chạy code trong server, tức đã có TOKEN_ENC_KEY.
+ */
+export function sessionCookieFor(who) {
   const payload = b64(JSON.stringify({ o: who.openId, n: who.name, e: Date.now() + SESSION_MS }));
-  const value = `${payload}.${sign(payload)}`;
+  return `${COOKIE}=${payload}.${sign(payload)}`;
+}
+
+function issueCookie(res, who) {
+  const value = sessionCookieFor(who).slice(COOKIE.length + 1);
   res.set(
     'Set-Cookie',
     `${COOKIE}=${value}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${SESSION_MS / 1000}${SECURE ? '; Secure' : ''}`,
