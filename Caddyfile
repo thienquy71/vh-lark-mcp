@@ -1,0 +1,5 @@
+# Caddy tự xin + gia hạn cert cho MCP_HOST và chuyển http → https.
+# Luồng SSE (text/event-stream) được Caddy đẩy ra ngay, không gom bộ đệm.
+{$MCP_HOST} {
+	reverse_proxy lark-mcp:8787
+}

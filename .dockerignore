@@ -1,0 +1,10 @@
+node_modules
+.data
+.env
+.git
+docs
+supabase
+*.md
+install-autostart.ps1
+start-server.bat
+supervisor.js

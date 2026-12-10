@@ -1,0 +1,98 @@
+# Bản Việt Hương — chạy trên server riêng của VH, chưa có reverse proxy nào.
+#
+# Caddy đứng trước, tự xin cert Let's Encrypt cho MCP_HOST (cần cổng 80 + 443
+# mở từ internet) và tự xử lý đúng luồng SSE của MCP — không phải chỉnh
+# buffering hay giới hạn body như nginx.
+#
+# Biến lấy từ .env cùng thư mục:
+#   MCP_HOST         tên miền công khai, KHÔNG có https:// (vd <ip-gạch-ngang>.sslip.io)
+#   LOG_DB_PASSWORD  mật khẩu Postgres riêng của bản này (chỉ chữ/số, tự sinh)
+#
+# Postgres ở đây là container RIÊNG: không mở cổng ra host, không dùng chung
+# với database nào đang có trên server. Dashboard /admin đọc từ đây.
+
+services:
+  lark-mcp:
+    build: .
+    image: vh-lark-mcp:3.0.0
+    container_name: vh-lark-mcp
+    restart: unless-stopped
+
+    # CHỈ MỘT INSTANCE. Khoá chống refresh-token-dùng-hai-lần là mutex trong
+    # tiến trình: thêm replica = user bị Lark thu hồi cả chuỗi token và đăng
+    # xuất ngẫu nhiên. KHÔNG `docker compose up --scale`.
+    deploy:
+      replicas: 1
+
+    env_file: .env
+    environment:
+      PORT: 8787
+      DATA_DIR: /data
+      PUBLIC_URL: https://${MCP_HOST:?Đặt MCP_HOST trong .env}
+      LOG_DATABASE_URL: postgres://lark_mcp:${LOG_DB_PASSWORD:?Đặt LOG_DB_PASSWORD trong .env}@postgres:5432/lark_mcp
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    # Token của cả team nằm trong volume này, mã hoá bằng TOKEN_ENC_KEY.
+    # Xoá volume = mọi người đăng nhập lại. Backup cả volume LẪN khoá.
+    volumes:
+      - lark-mcp-data:/data
+
+    # Không publish ra host: chỉ Caddy gọi vào, qua network nội bộ của compose.
+    expose:
+      - "8787"
+
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: vh-lark-mcp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lark_mcp
+      POSTGRES_USER: lark_mcp
+      POSTGRES_PASSWORD: ${LOG_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+    # KHÔNG có `ports`: chỉ container trong compose này gọi được. Cần xem tay thì
+    #   docker compose exec postgres psql -U lark_mcp
+    volumes:
+      - lark-mcp-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lark_mcp -d lark_mcp"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: vh-lark-mcp-caddy
+    restart: unless-stopped
+    depends_on:
+      - lark-mcp
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      MCP_HOST: ${MCP_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Cert nằm ở đây — mất volume là xin lại cert, Let's Encrypt giới hạn
+      # 5 lần/tuần cho cùng một tên miền.
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *logging
+
+volumes:
+  lark-mcp-data:
+  # Toàn bộ log + danh sách kết nối. Backup bằng:
+  #   docker compose exec postgres pg_dump -U lark_mcp lark_mcp > backup.sql
+  lark-mcp-db:
+  caddy-data:
+  caddy-config:
