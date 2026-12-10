@@ -60,7 +60,11 @@ chưa có quyền kèm open_id của bạn → thêm vào `ADMIN_OPEN_IDS` → `
 # trên server, trong /opt/vh-lark-mcp (đã có .env)
 docker compose up -d --build
 docker compose exec lark-mcp node test/selftest-tools.js
-docker compose exec lark-mcp node test/log-sinks.js
+docker compose exec lark-mcp node test/log-sinks.js   # ghi log thật → đọc lại → xoá
+docker compose exec lark-mcp node test/admin-api.js   # API dashboard trên DB thật
+
+# cập nhật code
+git pull && docker compose up -d --build lark-mcp
 ```
 
 Connector URL cho Claude: `https://<MCP_HOST>/mcp`. Caddy cần cổng 80 và 443 mở
