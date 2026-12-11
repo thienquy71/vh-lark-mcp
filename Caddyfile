@@ -3,3 +3,7 @@
 {$MCP_HOST} {
 	reverse_proxy lark-mcp:8787
 }
+
+# Site của dịch vụ khác chạy cùng server (vd VH Data MCP) — mỗi dịch vụ một file
+# trong caddy-sites/. Thư mục trống thì Caddy bỏ qua dòng này.
+import /etc/caddy/sites/*.caddy

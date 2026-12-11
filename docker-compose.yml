@@ -83,6 +83,8 @@ services:
       MCP_HOST: ${MCP_HOST}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Site của dịch vụ khác dùng chung Caddy này (vd VH Data MCP)
+      - ./caddy-sites:/etc/caddy/sites:ro
       # Cert nằm ở đây — mất volume là xin lại cert, Let's Encrypt giới hạn
       # 5 lần/tuần cho cùng một tên miền.
       - caddy-data:/data
