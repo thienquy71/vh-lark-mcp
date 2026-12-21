@@ -4,7 +4,10 @@
     "user": [
       "application:app_slash_command:read",
       "application:app_slash_command:write",
+      "approval:approval",
       "approval:approval:read",
+      "approval:approval:readonly",
+      "approval:definition",
       "approval:instance:read",
       "approval:instance:write",
       "approval:task:read",
