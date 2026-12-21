@@ -5,7 +5,7 @@
 # buffering hay giới hạn body như nginx.
 #
 # Biến lấy từ .env cùng thư mục:
-#   MCP_HOST         tên miền công khai, KHÔNG có https:// (vd <ip-gạch-ngang>.sslip.io)
+#   MCP_HOST         tên miền công khai, KHÔNG có https:// (Việt Hương: lark-mcp.keyshu.vn)
 #   LOG_DB_PASSWORD  mật khẩu Postgres riêng của bản này (chỉ chữ/số, tự sinh)
 #
 # Postgres ở đây là container RIÊNG: không mở cổng ra host, không dùng chung

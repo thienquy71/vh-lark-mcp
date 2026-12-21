@@ -13,8 +13,17 @@ Lark MCP thuần như Hapas: **không có tool truy vấn Postgres nghiệp vụ
 61 tool. Chưa có 9 tool Base mới của Hapas (view, field, form, button,
 workflow get/update): repo gốc đã private.
 
-Thông tin server (IP, tên miền, mật khẩu) chỉ nằm trong `.env` trên server, không
-có trong repo.
+## Tên miền
+
+| Dịch vụ | Connector (dán vào Claude) | Dashboard |
+|---|---|---|
+| VH Lark MCP (repo này) | `https://lark-mcp.keyshu.vn/mcp` | `https://lark-mcp.keyshu.vn/admin` |
+| VH Data MCP ([repo riêng](https://github.com/thienquy71/vh-data-mcp)) | `https://data-mcp.keyshu.vn/mcp` | `https://data-mcp.keyshu.vn/admin` |
+
+Cả hai đi qua Caddy của stack này: `MCP_HOST=lark-mcp.keyshu.vn` trong `.env`, còn
+`data-mcp.keyshu.vn` nằm trong `caddy-sites/data.caddy` (xem `caddy-sites/README.md`).
+Bản tạm `<ip>.sslip.io` lúc mới dựng đã bỏ. IP và mật khẩu chỉ nằm trong `.env`
+trên server, không có trong repo.
 
 ## Thành phần (docker compose)
 
@@ -45,7 +54,7 @@ mất log, tool call không bị ảnh hưởng.
 
 ## Dashboard `/admin`
 
-`https://<MCP_HOST>/admin` — tổng quan (lượt gọi, người dùng hoạt động, tỉ lệ lỗi,
+`https://lark-mcp.keyshu.vn/admin` — tổng quan (lượt gọi, người dùng hoạt động, tỉ lệ lỗi,
 thời gian xử lý), lượt gọi theo ngày, tool/người dùng nhiều nhất, lỗi theo mã
 Lark, tab **Nhật ký** (có tham số từng lượt) và **Người dùng** (danh sách kết nối).
 Bộ lọc ngày / tìm kiếm / kết quả áp cho mọi khối cùng lúc.
@@ -67,7 +76,7 @@ docker compose exec lark-mcp node test/admin-api.js   # API dashboard trên DB t
 git pull && docker compose up -d --build lark-mcp
 ```
 
-Connector URL cho Claude: `https://<MCP_HOST>/mcp`. Caddy cần cổng 80 và 443 mở
+Connector URL cho Claude: `https://lark-mcp.keyshu.vn/mcp`. Caddy cần cổng 80 và 443 mở
 từ internet; lần đầu mất 30–60 giây mới có cert. Đổi `MCP_HOST` = mọi người phải
 xoá connector và cắm lại.
 
